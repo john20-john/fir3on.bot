@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIR3ON•TRADER FUTURE SIGNAL GENERATOR</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: radial-gradient(circle, #000000, #1a1a1a, #333333);
+            color: #ecf0f1;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px #f39c12, 0 0 30px #3498db;
+        }
+
+        h1 span.gold {
+            color: #f1c40f;
+            text-shadow: 0 0 15px #f39c12, 0 0 30px #f1c40f;
+        }
+
+        h1 span.blue {
+            color: #3498db;
+            text-shadow: 0 0 15px #3498db, 0 0 30px #2980b9;
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #bdc3c7;
+            margin-bottom: 20px;
+        }
+
+        #currency-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #currency-list div {
+            padding: 10px 15px;
+            background: #1a1a1a;
+            border: 2px solid #f1c40f;
+            border-radius: 10px;
+            color: #f1c40f;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            text-align: center;
+        }
+
+        #currency-list div:hover {
+            background: #f1c40f;
+            color: #1a1a1a;
+            box-shadow: 0 0 15px #f1c40f;
+        }
+
+        #currency-list div.selected {
+            background: #f1c40f;
+            color: #1a1a1a;
+        }
+
+        button {
+            margin: 10px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            color: #ffffff;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #e67e22;
+            transition: all 0.3s ease-in-out;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            box-shadow: 0 0 20px #d35400;
+        }
+
+        #loading-spinner {
+            display: none;
+            margin: 20px auto;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: #f1c40f;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #trades div {
+            margin: 10px auto;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 2px solid #f1c40f;
+            border-radius: 10px;
+            color: #ecf0f1;
+            font-size: 1rem;
+            text-align: center;
+            box-shadow: 0 0 10px #f1c40f;
+            width: 250px;
+        }
+    </style>
+<script<body>
+    <h1>
+        <span class="gold">FIR3ON•TRADER</span> 
+        <span class="blue">FUTURE SIGNAL GENERATOR</span>
+    </h1>
+    <p>Select exactly 4 pairs to generate signals for the next hour.</p>
+    <div id="currency-list"></div>
+    <button onclick="generateTrades()">Generate Signals</button>
+    <div id="loading-spinner"></div>
+    <div id="trades"></div>
+    <button id="copy-btn" onclick="copyTrades()">Copy Signals</button>
+
+    <script>
+        const pairs = [
+            "CAD/CHF (OTC)", "CAD/JPY (OTC)", "CHF/JPY (OTC)", "USD/BDT (OTC)",
+            "USD/BRL (OTC)", "USD/COP (OTC)", "USD/DZD (OTC)", "USD/EGP (OTC)"
+        ];
+
+        const selectedPairs = new Set();
+
+        function renderCurrencyPairs() {
+            const currencyList = document.getElementById('currency-list');
+            pairs.forEach(pair => {
+                const item = document.createElement('div');
+                item.textContent = pair;
+                item.onclick = () => {
+                    if (selectedPairs.has(pair)) {
+                        selectedPairs.delete(pair);
+                        item.classList.remove('selected');
+                    } else if (selectedPairs.size < 4) {
+                        selectedPairs.add(pair);
+                        item.classList.add('selected');
+                    } else {
+                        alert("You can select only 4 pairs.");
+                    }
+                };
+                currencyList.appendChild(item);
+            });
+        }
+
+        function generateTrades() {
+            if (selectedPairs.size !== 4) {
+                alert("You must select exactly 4 pairs.");
+                return;
+            }
+
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const tradesContainer = document.getElementById('trades');
+            tradesContainer.innerHTML = '';
+            loadingSpinner.style.display = 'block';
+
+            const now = new Date();
+            const endTime = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
+            const signals = [];
+            const selected = Array.from(selectedPairs);
+
+            let currentTime = new Date(now.getTime());
+            while (currentTime < endTime) {
+                const pair = selected[Math.floor(Math.random() * selected.length)];
+                const timeString = currentTime.toTimeString().slice(0, 5);
+
+                // تحديد الاتجاه بناءً على كون الدقيقة فردية أم زوجية
+                const direction = currentTime.getMinutes() % 2 === 0 ? 'PUT' : 'CALL';
+
+                signals.push(`${pair} ➪ ${timeString} ${direction}`);
+                currentTime.setMinutes(currentTime.getMinutes() + Math.floor(Math.random() * 10) + 1);
+            }
+
+            setTimeout(() => {
+                loadingSpinner.style.display = 'none';
+                signals.forEach(signal => {
+                    const div = document.createElement('div');
+                    div.textContent = signal;
+                    tradesContainer.appendChild(div);
+                });
+            }, 15000);
+        }
+
+        function copyTrades() {
+            const trades = Array.from(document.getElementById('trades').children)
+                .map(div => div.textContent)
+                .join('\n');
+
+            navigator.clipboard.writeText(trades).then(() => {
+                alert("Signals copied successfully!");
+            }).catch(() => {
+                alert("Error copying signals.");
+            });
+        }
+
+        renderCurrencyPairs();
+    </script>
+</body>
+</html>
