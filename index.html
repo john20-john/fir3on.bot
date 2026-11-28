@@ -112,6 +112,28 @@
             box-shadow: 0 0 10px #f1c40f;
             width: 250px;
         }
+
+        #toast-notice {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            border: 2px solid #f1c40f;
+            border-radius: 10px;
+            color: #f1c40f;
+            font-size: 1.1rem;
+            padding: 12px 24px;
+            box-shadow: 0 0 15px #f39c12, 0 0 30px #3498db;
+            text-shadow: 0 0 10px #f39c12;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 9999;
+            max-width: 90vw;
+            box-sizing: border-box;
+            text-align: center;
+        }
     </style>
 <script<body>
     <h1>
@@ -146,7 +168,7 @@
                         selectedPairs.add(pair);
                         item.classList.add('selected');
                     } else {
-                        alert("You can select only 4 pairs.");
+                        showNotice("You can select only 4 pairs.");
                     }
                 };
                 currencyList.appendChild(item);
@@ -155,7 +177,7 @@
 
         function generateTrades() {
             if (selectedPairs.size !== 4) {
-                alert("You must select exactly 4 pairs.");
+                showNotice("You must select exactly 4 pairs.");
                 return;
             }
 
@@ -197,10 +219,26 @@
                 .join('\n');
 
             navigator.clipboard.writeText(trades).then(() => {
-                alert("Signals copied successfully!");
+                showNotice("Signals copied successfully!");
             }).catch(() => {
-                alert("Error copying signals.");
+                showNotice("Error copying signals.");
             });
+        }
+
+
+        function showNotice(message) {
+            let toast = document.getElementById('toast-notice');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast-notice';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2500);
         }
 
         renderCurrencyPairs();
